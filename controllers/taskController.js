@@ -85,13 +85,28 @@ function validateTaskPayload(payload, options = {}) {
 /**
  * GET /api/tasks - Retrieve all tasks.
  */
-async function getAllTasks(_req, res, next) {
+async function getAllTasks(req, res, next) {
   try {
-    const tasks = await Task.find({}).sort({ createdAt: -1 });
-    const counts = buildTaskCounts(tasks);
+    const statusFilter = req.query.status;
+
+    if (statusFilter && statusFilter !== 'all' && !VALID_STATUSES.includes(statusFilter)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Filter status must be "all", "pending", or "completed"'
+      });
+    }
+
+    const query = statusFilter && statusFilter !== 'all' ? { status: statusFilter } : {};
+    const tasks = await Task.find(query).sort({ createdAt: -1 });
+    const allTasks =
+      statusFilter && statusFilter !== 'all'
+        ? await Task.find({}).sort({ createdAt: -1 })
+        : tasks;
+    const counts = buildTaskCounts(allTasks);
 
     return res.status(200).json({
       success: true,
+      filter: statusFilter || 'all',
       count: tasks.length,
       counts,
       data: tasks

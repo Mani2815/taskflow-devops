@@ -1,6 +1,7 @@
 const state = {
   tasks: [],
   counts: { total: 0, pending: 0, completed: 0 },
+  currentFilter: 'all',
   loading: false
 };
 
@@ -25,7 +26,9 @@ const elements = {
   refreshBtn: document.getElementById('refresh-btn'),
   loadingState: document.getElementById('loading-state'),
   emptyState: document.getElementById('empty-state'),
-  taskList: document.getElementById('task-list')
+  taskList: document.getElementById('task-list'),
+  taskListSubtitle: document.getElementById('task-list-subtitle'),
+  filterButtons: document.querySelectorAll('.filter-btn')
 };
 
 function showBanner(message, type = 'success') {
@@ -199,7 +202,8 @@ function renderTasks() {
 async function fetchTasks() {
   setLoading(true);
   try {
-    const response = await fetch('/api/tasks');
+    const query = state.currentFilter !== 'all' ? `?status=${encodeURIComponent(state.currentFilter)}` : '';
+    const response = await fetch(`/api/tasks${query}`);
     const payload = await response.json();
 
     if (!response.ok || !payload.success) {
@@ -321,4 +325,28 @@ elements.refreshBtn.addEventListener('click', () => {
 document.addEventListener('DOMContentLoaded', () => {
   fetchSystemStatus();
   fetchTasks();
+});
+
+function setActiveFilter(filterValue) {
+  state.currentFilter = filterValue;
+  elements.filterButtons.forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.filter === filterValue);
+  });
+
+  if (elements.taskListSubtitle) {
+    const labels = {
+      all: 'All stored tasks in MongoDB',
+      pending: 'Filtered: Pending tasks only',
+      completed: 'Filtered: Completed tasks only'
+    };
+    elements.taskListSubtitle.textContent = labels[filterValue] || labels.all;
+  }
+
+  fetchTasks();
+}
+
+elements.filterButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    setActiveFilter(btn.dataset.filter || 'all');
+  });
 });
