@@ -221,4 +221,27 @@ describe('TaskFlow Application API & Health Tests', () => {
     assert.equal(dbErrRes.body.success, false);
     assert.equal(dbErrRes.body.error, 'Simulated database failure');
   });
+  it('GET /api/tasks?status=pending|completed|all filters tasks by status', async () => {
+    const allRes = await request(app).get('/api/tasks?status=all');
+    assert.equal(allRes.status, 200);
+    assert.equal(allRes.body.filter, 'all');
+    assert.equal(allRes.body.data.length, 2);
+
+    const pendingRes = await request(app).get('/api/tasks?status=pending');
+    assert.equal(pendingRes.status, 200);
+    assert.equal(pendingRes.body.filter, 'pending');
+    assert.equal(pendingRes.body.data.length, 1);
+    assert.equal(pendingRes.body.data[0].status, 'pending');
+    assert.deepEqual(pendingRes.body.counts, { total: 2, completed: 1, pending: 1 });
+
+    const completedRes = await request(app).get('/api/tasks?status=completed');
+    assert.equal(completedRes.status, 200);
+    assert.equal(completedRes.body.filter, 'completed');
+    assert.equal(completedRes.body.data.length, 1);
+    assert.equal(completedRes.body.data[0].status, 'completed');
+
+    const invalidFilterRes = await request(app).get('/api/tasks?status=invalid');
+    assert.equal(invalidFilterRes.status, 400);
+    assert.equal(invalidFilterRes.body.success, false);
+  });
 });
