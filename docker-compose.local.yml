@@ -1,0 +1,8 @@
+# Optional local-build override for development before pushing to Docker Hub.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: taskflow:local

@@ -1,0 +1,31 @@
+# Dependencies (installed cleanly inside container via npm ci)
+node_modules/
+npm-debug.log*
+
+# Git & CI metadata
+.git/
+.gitignore
+.github/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Tests & artifacts
+tests/
+coverage/
+.nyc_output/
+
+# Logs
+logs/
+*.log
+
+# Documentation & local screenshots
+docs/
+screenshots/
+README.md
+*.md
+docker-compose*.yml
+Dockerfile
+.dockerignore

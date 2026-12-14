@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow – DevOps Task Manager</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">TF</div>
+          <div>
+            <h1>TaskFlow</h1>
+            <p class="subtitle">Node.js, Express &amp; MongoDB Task Management</p>
+          </div>
+        </div>
+
+        <div class="status-group" aria-label="System Status">
+          <span id="app-status-badge" class="status-pill status-loading">
+            <span class="dot"></span>
+            App: Checking...
+          </span>
+          <span id="db-status-badge" class="status-pill status-loading">
+            <span class="dot"></span>
+            MongoDB: Checking...
+          </span>
+          <span id="version-badge" class="version-pill">v--</span>
+        </div>
+      </header>
+
+      <main class="main-grid">
+        <section class="stats-grid" aria-label="Task Summary">
+          <article class="stat-card">
+            <span class="stat-label">Total Tasks</span>
+            <strong id="total-count" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card stat-pending">
+            <span class="stat-label">Pending Tasks</span>
+            <strong id="pending-count" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card stat-completed">
+            <span class="stat-label">Completed Tasks</span>
+            <strong id="completed-count" class="stat-value">0</strong>
+          </article>
+        </section>
+
+        <div id="feedback-banner" class="banner hidden" role="status" aria-live="polite">
+          <span id="feedback-message"></span>
+          <button id="dismiss-banner-btn" type="button" class="banner-close" aria-label="Dismiss message">
+            &times;
+          </button>
+        </div>
+
+        <div class="content-columns">
+          <section class="panel form-panel" aria-labelledby="form-heading">
+            <div class="panel-header">
+              <h2 id="form-heading">Create New Task</h2>
+            </div>
+
+            <form id="task-form" novalidate>
+              <input type="hidden" id="editing-task-id" value="" />
+
+              <div class="field">
+                <label for="task-title">Title <span class="required">*</span></label>
+                <input
+                  id="task-title"
+                  name="title"
+                  type="text"
+                  maxlength="120"
+                  placeholder="e.g., Configure Docker Compose volumes"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="task-description">Description</label>
+                <textarea
+                  id="task-description"
+                  name="description"
+                  rows="3"
+                  maxlength="500"
+                  placeholder="Optional details about this task..."
+                ></textarea>
+              </div>
+
+              <div class="field">
+                <label for="task-status">Status</label>
+                <select id="task-status" name="status">
+                  <option value="pending">Pending</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </div>
+
+              <div class="form-actions">
+                <button id="submit-btn" type="submit" class="btn btn-primary">
+                  Add Task
+                </button>
+                <button id="cancel-edit-btn" type="button" class="btn btn-secondary hidden">
+                  Cancel Edit
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel list-panel" aria-labelledby="list-heading">
+            <div class="panel-header list-header">
+              <div>
+                <h2 id="list-heading">Tasks</h2>
+                <p id="task-list-subtitle" class="panel-subtitle">All stored tasks in MongoDB</p>
+              </div>
+              <button id="refresh-btn" type="button" class="btn btn-ghost">
+                Refresh
+              </button>
+            </div>
+
+            <div id="loading-state" class="loading-state hidden">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Loading tasks...</span>
+            </div>
+
+            <div id="empty-state" class="empty-state hidden">
+              <p>No tasks found yet.</p>
+              <span>Create your first task using the form to test MongoDB persistence.</span>
+            </div>
+
+            <ul id="task-list" class="task-list" aria-live="polite"></ul>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="/script.js"></script>
+  </body>
+</html>
